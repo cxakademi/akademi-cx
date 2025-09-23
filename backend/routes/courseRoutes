@@ -1,0 +1,48 @@
+const express = require('express');
+const { PrismaClient } = require('@prisma/client');
+const { protect } = require('../middleware/authMiddleware');
+
+const prisma = new PrismaClient();
+const router = express.Router();
+
+// Wout pou jwenn tout kou ki pibliye yo (Wout Piblik)
+// GET /api/courses
+router.get('/', async (req, res) => {
+  try {
+    const courses = await prisma.course.findMany({
+      where: { published: true },
+      include: { instructor: { select: { name: true } } } // Montre non pwofesè a
+    });
+    res.status(200).json(courses);
+  } catch (error) {
+    res.status(500).json({ message: "Une erreur est survenue.", error: error.message });
+  }
+});
+
+// Wout pou kreye yon nouvo kou (Wout Pwoteje)
+// POST /api/courses
+router.post('/', protect, async (req, res) => {
+  try {
+    const { title, description } = req.body;
+    const instructorId = req.user.id; // Nou jwenn ID pwofesè a gras ak "gadyen" an
+
+    if (!title) {
+      return res.status(400).json({ message: 'Veuillez fournir un titre.' });
+    }
+
+    const newCourse = await prisma.course.create({
+      data: {
+        title,
+        description,
+        instructorId,
+      },
+    });
+
+    res.status(201).json({ message: 'Kou kreye avèk siksè!', course: newCourse });
+
+  } catch (error) {
+    res.status(500).json({ message: "Une erreur est survenue.", error: error.message });
+  }
+});
+
+module.exports = router;

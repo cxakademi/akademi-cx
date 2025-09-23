@@ -1,0 +1,73 @@
+### ================== ITILIZATÈ (USERS) ================== ###
+
+### 1. Anrejistre yon nouvo itilizatè
+# Nòt: Sa ap bay yon erè "Itilizatè sa a egziste deja" kounye a, e sa nòmal
+POST http://localhost:5000/api/users/register
+Content-Type: application/json
+
+{
+  "name": "Hanania Marcelin",
+  "email": "hlatoujoured@gmail.com",
+  "password": "password123"
+}
+
+### 2. Konekte yon itilizatè (pou jwenn token an)
+POST http://localhost:5000/api/users/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "password123"
+}
+
+### 3. Wè pwofil la (ak token)
+# Pran token ou jwenn nan repons #2 a epi kole l anba a
+GET http://localhost:5000/api/users/profile
+Authorization: Bearer KOLE_TOKEN_OU_A_ISIT
+
+
+### ================== KOU (COURSES) ================== ###
+
+### 4. Jwenn tout kou ki pibliye yo
+# Pa bezwen token pou sa. Dwe retounen yon lis vid okòmansman.
+GET http://localhost:5000/api/courses
+
+
+### 5. Kreye yon nouvo kou
+# Ou BEZWEN token ou te jwenn nan #2 a
+POST http://localhost:5000/api/courses
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzU4NTg2Nzk4LCJleHAiOjE3NjExNzg3OTh9.VjdiWDnUF5ONzJF3FWOvGw4DCJOMyHBzAwwcuqgphEM
+
+{
+  "title": "Introduction à JavaScript",
+  "description": "Aprann baz langaj JavaScript la depi A jiska Z."
+}
+
+
+### ================== KONTNI (MODULES & LESSONS) ================== ###
+
+### 6. Ajoute yon MODIL nan yon KOU
+# Ou BEZWEN token. Ranplase 1 an ak ID kou ou sot kreye nan repons #5 la.
+POST http://localhost:5000/api/content/courses/1/modules
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzU4NTg2Nzk4LCJleHAiOjE3NjExNzg3OTh9.VjdiWDnUF5ONzJF3FWOvGw4DCJOMyHBzAwwcuqgphEM
+
+{
+  "title": "Chapit 1: Entwodiksyon",
+  "order": 1
+}
+
+### 7. Ajoute yon LESON nan yon MODIL
+# Ou BEZWEN token. Ranplase 1 an ak ID modil ou sot kreye nan repons #6 la.
+POST http://localhost:5000/api/content/modules/1/lessons
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzU4NTg2Nzk4LCJleHAiOjE3NjExNzg3OTh9.VjdiWDnUF5ONzJF3FWOvGw4DCJOMyHBzAwwcuqgphEM
+
+
+{
+  "title": "Leson 1: Ki sa ki JavaScript?",
+  "content": "JavaScript se yon langaj pwogramasyon...",
+  "videoUrl": "https://youtube.com/watch?v=12345",
+  "order": 1
+}

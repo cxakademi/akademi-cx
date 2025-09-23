@@ -1,0 +1,64 @@
+// Sa a di Prisma ki jan pou l jenere kliyan an pou nou
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Sa a se koneksyon ak baz done Render nou an
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Modèl pou Itilizatè yo
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String?
+  password  String
+  createdAt DateTime @default(now())
+  courses   Course[]
+}
+
+// Modèl pou Kou yo
+model Course {
+  id           Int       @id @default(autoincrement())
+  title        String
+  description  String?
+  published    Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  instructor   User      @relation(fields: [instructorId], references: [id])
+  instructorId Int
+
+  // Yon kou gen yon lis modil
+  modules      Module[]
+}
+
+// NOUVO MODÈL: Modèl pou Modil yo (Chapit yon kou)
+model Module {
+  id          Int       @id @default(autoincrement())
+  title       String
+  order       Int // Pou mete yo nan lòd (chapit 1, chapit 2, etc.)
+  createdAt   DateTime  @default(now())
+
+  // Yon modil fè pati de yon sèl kou
+  course      Course    @relation(fields: [courseId], references: [id])
+  courseId    Int
+
+  // Yon modil gen yon lis leson
+  lessons     Lesson[]
+}
+
+// NOUVO MODÈL: Modèl pou Leson yo (Paj yon chapit)
+model Lesson {
+  id          Int       @id @default(autoincrement())
+  title       String
+  content     String? // Tèks leson an
+  videoUrl    String? // Lyen videyo a
+  order       Int // Pou mete yo nan lòd (leson 1, leson 2, etc.)
+  createdAt   DateTime  @default(now())
+
+  // Yon leson fè pati de yon sèl modil
+  module      Module    @relation(fields: [moduleId], references: [id])
+  moduleId    Int
+}
